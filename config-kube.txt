@@ -1,0 +1,62 @@
+kubectl create secret generic weather-db-url \
+  --from-literal=DATABASE_URL="postgresql://postgres:securepassword@weather-db:5432/weather-db" \
+  -n weather-app
+kubectl get secret weather-db-url -n weather-app -o yaml
+env:
+
+
+---------------- check databes info POSTGRESQL ----------------
+
+connect to POD ------
+        $ k exec -it weather-db-0 -- /bin/bash 
+connect to DB ------
+        $ psql -h weather-db -U postgres -d weather-db
+        enterPassword
+you must see ""weather-db-#""
+        here is commands for postgresql: \l (to see db's)
+                                         \c weather-db (connect to exact base)
+                                         \dt (see the tables)
+                                         SELECT * FROM my_table; (to see your actions)
+
+--------------------- run this to cloudflare servers for free using ingress
+at first install the application to your OS:
+----MAC
+brew install cloudflare/cloudflare/cloudflared
+----LINUX
+wget https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+sudo dpkg -i cloudflared-linux-amd64.deb
+
+
+--login to youe account
+$ cloudflared login
+-- and run
+$ cloudflared tunnel --url http://localhost:30080
+
+
+
+
+clusterIP method 
+kubectl port-forward service/weather-app-service 30080:80
+curl http://localhost:30080
+
+and after 
+
+ingress method 
+you need to remove host part 
+
+
+
+
+
+
+Show current context	        kubectl config current-context
+List contexts	                kubectl config get-contexts
+Switch context	                kubectl config use-context <name>
+Change namespace for context	kubectl config set-context dev --namespace=testing
+Add new cluster	                kubectl config set-cluster new-cluster --server=... --certificate-authority=...  kubectl config view -o jsonpath='{.contexts[?(@.name=="minikube")].context.cluster}'
+
+Add new user (certs)	        kubectl config set-credentials new-user --client-certificate=... --client-key=...
+Add new user (token)	        kubectl config set-credentials new-user --token=abc123
+Create new context	            kubectl config set-context staging --cluster=new-cluster --user=new-user
+Check current user	            kubectl config view --minify -o jsonpath='{.users[0].name}'
+Check permissions	            kubectl auth can-i <verb> <resource> -n <namespace>
